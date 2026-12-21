@@ -193,6 +193,12 @@ export const calendarDate = new RegExp(
   "(?:19|20)\\d{2}-(?:0?[1-9]|1[012])-(?:0?[1-9]|[12]\\d|3[01])",
   "gdiu",
 );
+export const timestamp = new RegExp(
+  "(?<![0-9０-９])" +
+    calendarDate.source +
+    "[ \\t]+(?:[01]?\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d)?(?![0-9０-９])",
+  "gu",
+);
 export const numbers = new RegExp(
   "(?<![a-zA-Z0-9０-９])\\+?[0-9０-９](?:[ -]?[0-9０-９]){3,}[Xx]?(?![a-zA-Z0-9０-９])",
   "gdiu",

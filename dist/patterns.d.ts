@@ -17,6 +17,7 @@ export declare const building: RegExp;
 export declare const room: RegExp;
 export declare const answer: RegExp;
 export declare const calendarDate: RegExp;
+export declare const timestamp: RegExp;
 export declare const numbers: RegExp;
 export declare const measures: RegExp;
 export declare const weakBody: RegExp;

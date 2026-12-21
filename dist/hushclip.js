@@ -226,6 +226,10 @@ var HushClip = (() => {
     "(?:19|20)\\d{2}-(?:0?[1-9]|1[012])-(?:0?[1-9]|[12]\\d|3[01])",
     "gdiu"
   );
+  var timestamp = new RegExp(
+    "(?<![0-9\uFF10-\uFF19])" + calendarDate.source + "[ \\t]+(?:[01]?\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d)?(?![0-9\uFF10-\uFF19])",
+    "gu"
+  );
   var numbers = new RegExp(
     "(?<![a-zA-Z0-9\uFF10-\uFF19])\\+?[0-9\uFF10-\uFF19](?:[ -]?[0-9\uFF10-\uFF19]){3,}[Xx]?(?![a-zA-Z0-9\uFF10-\uFF19])",
     "gdiu"
@@ -4171,7 +4175,8 @@ var HushClip = (() => {
         if (enabled(prior))
           mark(off, off + reply.length, "\u4E0A\u4E00\u6761\u8BE2\u95EE" + categories[prior]);
       }
-      for (const m of s.matchAll(numbers)) {
+      const numericText = s.includes(":") ? s.replace(timestamp, (time) => "#".repeat(time.length)) : s;
+      for (const m of numericText.matchAll(numbers)) {
         const [a, b] = m.indices[0], digits = m[0].normalize("NFKC").replace(/\D/g, "");
         if (claimed[a] || full(calendarDate, m[0]) || test(measures, s.slice(b, b + 9)) || prior === "Steps" && value === m[0])
           continue;
@@ -4517,8 +4522,9 @@ var HushClip = (() => {
       b.type = "button";
       if (pressed !== void 0) b.setAttribute("aria-pressed", String(pressed));
       b.onclick = () => {
+        const previous = step;
         fn();
-        if (alive) draw();
+        if (alive) draw(previous !== step);
       };
       return b;
     }
@@ -4559,11 +4565,26 @@ var HushClip = (() => {
       canvases = [];
       result = [];
     };
-    function draw() {
-      main.replaceChildren();
+    function draw(navigating = false) {
+      const positions = /* @__PURE__ */ new Map();
+      if (!navigating) {
+        for (let el = main; el; ) {
+          if (el.scrollTop) positions.set(el, el.scrollTop);
+          const tree = el.getRootNode();
+          el = el.parentElement ?? (tree instanceof ShadowRoot ? tree.host : null);
+        }
+      }
+      const page = document.createDocumentFragment();
+      render(page);
+      main.replaceChildren(page);
+      if (navigating) host.scrollIntoView({ block: "start" });
+      for (const [el, top] of positions)
+        if (el.scrollTop !== top) el.scrollTop = top;
+    }
+    function render(page) {
       canvases = [];
       const messages = all.filter((m) => m.selected);
-      const header = add(main, "header");
+      const header = add(page, "header");
       btn(header, step ? "\u8FD4\u56DE" : "\u53D6\u6D88", () => {
         if (step) {
           step--;
@@ -4577,31 +4598,37 @@ var HushClip = (() => {
         ["\u4E0B\u4E00\u6B65", "\u9884\u89C8", "\u5206\u4EAB"][step],
         () => {
           step++;
-          host.scrollIntoView({ block: "start" });
         },
         void 0,
         "go"
       );
       next.disabled = !ready || !messages.length || editing;
-      const nav = add(main, "nav");
+      const nav = add(page, "nav");
       ["\u9009\u6D88\u606F \xB7 " + messages.length, "\u68C0\u67E5\u6253\u7801", "\u6210\u56FE"].forEach((s, i) => {
         if (i) add(nav, "hr");
         add(nav, "i", step > i ? "\u2713" : String(i + 1), step >= i ? "active" : "");
         add(nav, "span", s);
       });
-      const body = add(main, "article");
+      const body = add(page, "article");
       if (!step) {
         for (const m of all) {
-          const a = btn(
+          const a = add(
             body,
+            "button",
             "",
-            () => {
-              m.selected = !m.selected;
-            },
-            m.selected,
             "msg" + (m.mine ? " mine" : "")
           );
-          add(a, "i", m.selected ? "\u2713" : "");
+          a.type = "button";
+          a.setAttribute("aria-pressed", String(m.selected));
+          const tick = add(a, "i", m.selected ? "\u2713" : "");
+          a.onclick = () => {
+            m.selected = !m.selected;
+            a.setAttribute("aria-pressed", String(m.selected));
+            tick.textContent = m.selected ? "\u2713" : "";
+            const count = all.filter((row) => row.selected).length;
+            nav.querySelector("span").textContent = "\u9009\u6D88\u606F \xB7 " + count;
+            next.disabled = !ready || count === 0;
+          };
           add(a, "span", m.text);
         }
         return;
@@ -4862,16 +4889,16 @@ var HushClip = (() => {
       let first = 0, hitCount = 0;
       while (first < messages.length) {
         let end = messages.length;
-        const render = (to) => card(messages.slice(first, to), result.slice(first, to), {
+        const render2 = (to) => card(messages.slice(first, to), result.slice(first, to), {
           ...opt,
           peerName: opt.peerName ?? messages.find((m) => !m.mine)?.name,
           shift: (opt.shift ?? 0) + hitCount
         });
         if (opt.pages) {
           end = first + 1;
-          while (end < messages.length && render(end + 1).height <= 800) end++;
+          while (end < messages.length && render2(end + 1).height <= 800) end++;
         }
-        const { canvas, hits, height } = render(end);
+        const { canvas, hits, height } = render2(end);
         canvases.push(canvas);
         const fig = add(body, "figure");
         fig.append(canvas);

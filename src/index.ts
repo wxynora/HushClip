@@ -51,7 +51,12 @@ export function mount(
   style.textContent = css + (config.css ?? "");
   const main = document.createElement("main");
   root.replaceChildren(style, main);
-  function add(parent: HTMLElement, tag: string, text = "", cls = "") {
+  function add(
+    parent: HTMLElement | DocumentFragment,
+    tag: string,
+    text = "",
+    cls = "",
+  ) {
     const a = document.createElement(tag);
     a.className = cls;
     a.textContent = text;
@@ -69,8 +74,9 @@ export function mount(
     b.type = "button";
     if (pressed !== undefined) b.setAttribute("aria-pressed", String(pressed));
     b.onclick = () => {
+      const previous = step;
       fn();
-      if (alive) draw();
+      if (alive) draw(previous !== step);
     };
     return b;
   }
@@ -112,11 +118,28 @@ export function mount(
     canvases = [];
     result = [];
   };
-  function draw() {
-    main.replaceChildren();
+  function draw(navigating = false) {
+    // WebKit can clamp a scrolling ancestor to zero if the live list is emptied.
+    const positions = new Map<Element, number>();
+    if (!navigating) {
+      for (let el: Element | null = main; el; ) {
+        if (el.scrollTop) positions.set(el, el.scrollTop);
+        const tree = el.getRootNode();
+        el =
+          el.parentElement ?? (tree instanceof ShadowRoot ? tree.host : null);
+      }
+    }
+    const page = document.createDocumentFragment();
+    render(page);
+    main.replaceChildren(page);
+    if (navigating) host.scrollIntoView({ block: "start" });
+    for (const [el, top] of positions)
+      if (el.scrollTop !== top) el.scrollTop = top;
+  }
+  function render(page: DocumentFragment) {
     canvases = [];
     const messages = all.filter((m) => m.selected);
-    const header = add(main, "header");
+    const header = add(page, "header");
     btn(header, step ? "返回" : "取消", () => {
       if (step) {
         step--;
@@ -130,31 +153,37 @@ export function mount(
       ["下一步", "预览", "分享"][step],
       () => {
         step++;
-        host.scrollIntoView({ block: "start" });
       },
       undefined,
       "go",
     );
     next.disabled = !ready || !messages.length || editing;
-    const nav = add(main, "nav");
+    const nav = add(page, "nav");
     ["选消息 · " + messages.length, "检查打码", "成图"].forEach((s, i) => {
       if (i) add(nav, "hr");
       add(nav, "i", step > i ? "✓" : String(i + 1), step >= i ? "active" : "");
       add(nav, "span", s);
     });
-    const body = add(main, "article");
+    const body = add(page, "article");
     if (!step) {
       for (const m of all) {
-        const a = btn(
+        const a = add(
           body,
+          "button",
           "",
-          () => {
-            m.selected = !m.selected;
-          },
-          m.selected,
           "msg" + (m.mine ? " mine" : ""),
-        );
-        add(a, "i", m.selected ? "✓" : "");
+        ) as HTMLButtonElement;
+        a.type = "button";
+        a.setAttribute("aria-pressed", String(m.selected));
+        const tick = add(a, "i", m.selected ? "✓" : "");
+        a.onclick = () => {
+          m.selected = !m.selected;
+          a.setAttribute("aria-pressed", String(m.selected));
+          tick.textContent = m.selected ? "✓" : "";
+          const count = all.filter((row) => row.selected).length;
+          nav.querySelector("span")!.textContent = "选消息 · " + count;
+          next.disabled = !ready || count === 0;
+        };
         add(a, "span", m.text);
       }
       return;

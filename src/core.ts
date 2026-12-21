@@ -158,7 +158,11 @@ export function review(messages: Message[], options: Options = {}) {
       if (enabled(prior))
         mark(off, off + reply.length, "上一条询问" + r.categories[prior]);
     }
-    for (const m of s.matchAll(r.numbers)) {
+    // Preserve UTF-16 offsets and prevent minutes joining a following number.
+    const numericText = s.includes(":")
+      ? s.replace(r.timestamp, (time) => "#".repeat(time.length))
+      : s;
+    for (const m of numericText.matchAll(r.numbers)) {
       const [a, b] = m.indices![0],
         digits = m[0].normalize("NFKC").replace(/\D/g, "");
       if (

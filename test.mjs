@@ -57,4 +57,17 @@ assert.equal(
 assert.equal(strings(["杭州和杭州"], { allow: ["杭州"] })[0], "杭州和杭州");
 assert.equal(strings(["例子"], { privateWords: ["例子"] })[0], "▓▓▓");
 assert.equal(strings(["13800138000"], { allow: ["138"] })[0], "▓▓▓");
+
+for (const time of [
+  "2026-12-21 20:15",
+  "2026-1-2 9:05",
+  "2026-12-21 23:59:58",
+]) {
+  assert.equal(strings([time])[0], time);
+  assert.equal(
+    strings(["约在 " + time + " 13800138000"])[0],
+    "约在 " + time + " ▓▓▓",
+  );
+}
+assert.equal(strings(["2026-12-21 20"])[0], "▓▓▓");
 console.log("rules OK");

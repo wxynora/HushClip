@@ -25,11 +25,11 @@
 不想下载的话，可以直接通过 CDN 引用：
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/wxynora/HushClip@v0.1.0/dist/hushclip.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/wxynora/HushClip@v0.1.1/dist/hushclip.js"></script>
 ```
 
 ```js
-import { mount } from "https://cdn.jsdelivr.net/gh/wxynora/HushClip@v0.1.0/dist/index.mjs"
+import { mount } from "https://cdn.jsdelivr.net/gh/wxynora/HushClip@v0.1.1/dist/index.mjs"
 ```
 
 ## 网页和 PWA

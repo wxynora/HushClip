@@ -112,6 +112,14 @@ export const fields: [keyof typeof categories, string, RegExp][] = [
     ),
   ],
   [
+    "Secret",
+    "尾号或后几位",
+    new RegExp(
+      "(?:尾号|尾数|(?:后|末)[三四五六3-6３-６]位(?:数字|号码?)?)(?:[ \\t]*(?:是|为|[:：=])[ \\t]*|[ \\t]*)([0-9０-９]{3,6})(?![0-9０-９])",
+      "gdiu",
+    ),
+  ],
+  [
     "Birthday",
     "生日或出生日期",
     new RegExp(

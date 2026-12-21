@@ -1,6 +1,6 @@
 {
   "name": "hushclip",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "scripts": {
     "build": "tsc && esbuild src/index.ts --bundle --loader:.css=text --global-name=HushClip --outfile=dist/hushclip.js && esbuild src/index.ts --bundle --loader:.css=text --format=esm --outfile=dist/index.mjs",

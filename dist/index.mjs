@@ -113,6 +113,14 @@ var fields = [
     )
   ],
   [
+    "Secret",
+    "\u5C3E\u53F7\u6216\u540E\u51E0\u4F4D",
+    new RegExp(
+      "(?:\u5C3E\u53F7|\u5C3E\u6570|(?:\u540E|\u672B)[\u4E09\u56DB\u4E94\u516D3-6\uFF13-\uFF16]\u4F4D(?:\u6570\u5B57|\u53F7\u7801?)?)(?:[ \\t]*(?:\u662F|\u4E3A|[:\uFF1A=])[ \\t]*|[ \\t]*)([0-9\uFF10-\uFF19]{3,6})(?![0-9\uFF10-\uFF19])",
+      "gdiu"
+    )
+  ],
+  [
     "Birthday",
     "\u751F\u65E5\u6216\u51FA\u751F\u65E5\u671F",
     new RegExp(

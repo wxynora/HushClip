@@ -2,6 +2,8 @@
 
 > 想把聊天记录发给别人看，又不想暴露手机号、地址、取件码？HushClip 帮你一键摘出来、打好码、生成好看的长图。
 
+**[▶ 在线体验 Demo](https://wxynora.github.io/HushClip/demo.html)**
+
 ![preview](preview.png)
 
 **特点**
@@ -19,6 +21,16 @@
 ## 快速开始
 
 一套离线 Web 组件。双击 demo.html 体验选消息、检查打码、成图分享。只需要 dist/hushclip.js，无运行时包依赖。也可以导入 dist/index.mjs，类型见 dist/index.d.ts。
+
+不想下载的话，可以直接通过 CDN 引用：
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/wxynora/HushClip@v0.1.0/dist/hushclip.js"></script>
+```
+
+```js
+import { mount } from "https://cdn.jsdelivr.net/gh/wxynora/HushClip@v0.1.0/dist/index.mjs"
+```
 
 ## 网页和 PWA
 

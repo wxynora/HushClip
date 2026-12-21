@@ -1,0 +1,15 @@
+{
+  "name": "hushclip",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc && esbuild src/index.ts --bundle --loader:.css=text --global-name=HushClip --outfile=dist/hushclip.js && esbuild src/index.ts --bundle --loader:.css=text --format=esm --outfile=dist/index.mjs",
+    "test": "npm run build && node test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "esbuild": "0.25.12",
+    "prettier": "3.6.2",
+    "playwright-core": "1.56.1"
+  }
+}

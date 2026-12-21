@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>悄悄摘 · HushClip</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px 10px;
+      background:
+        radial-gradient(#e9d9dd 1px, transparent 1px) 0 0/16px 16px,
+        #f5eeeb;
+    }
+  </style>
+  <div id="clip"></div>
+  <script src="./dist/hushclip.js"></script>
+  <script>
+    const clip = HushClip.mount(document.querySelector("#clip"), [
+      { text: "下班顺路帮你拿快递，取件码呢？" },
+      { text: "613820", mine: true },
+      { text: "对了，周末想去哪里？" },
+      { text: "想去杭州看桂花！", mine: true },
+      { text: "那我带上相机 📷" },
+    ]);
+  </script>
+</html>
